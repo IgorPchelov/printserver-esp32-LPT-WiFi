@@ -626,9 +626,11 @@
 // truncated job is then discarded honestly by endJob() (writerFailed), no
 // reboot, and the client sees a clean refusal instead of a crashed box.
 #define WRITE_HEADROOM      (32 * 1024)
-// The spool partition (storage, see partitions-16mb.csv): 0x7E0000 = 7936 KiB.
-// Shown as "занято из N КБ" on the web panel so the usage row reads as a
-// share of a known capacity, not a bare growing number.
+// The spool partition (storage, see partitions-16mb.csv): 0x7E0000 = 8064 KiB
+// (16 MB chip minus 8 MB for the two 4 MB OTA app slots). The stale "7936"
+// figure was a leftover of the pre-2.4.7 partition layout. Shown as
+// "занято из N КБ" on the web panel so the usage row reads as a share of a
+// known capacity, not a bare growing number.
 #define LITTLEFS_TOTAL     0x7E0000UL
 
 // ---------------------------------------------------------------- Raster pipeline
