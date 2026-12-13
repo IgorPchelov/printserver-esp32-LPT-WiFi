@@ -1,0 +1,337 @@
+ok:   empty queue: hasData false
+ok:   empty queue: pending 0
+ok:   empty queue: payload 0 (not the FS floor)
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   one spooled job: payload counts its bytes
+ok:   one job spooled: pending 1
+ok:   job is ready to print
+ok:   first job taken: id is 1
+ok:   raw job: currentJobIsPwg false
+ok:   round-trip content matches
+ok:   queue empty after full read
+ok:   pending back to 0 after full read
+ok:   payload back to 0 after the job printed
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   jobs are waiting
+ok:   openNext takes job 1 (raw)
+ok:   one byte per readSpan(1)
+ok:   one byte per readSpan(1)
+ok:   one byte per readSpan(1)
+ok:   job 1 content intact
+ok:   job 1 exhausted: readSpan says EOF
+ok:   job 1 done: hasData false (no silent switch)
+ok:   job boundary: openNext presents job 2 with id + flavour
+ok:   job 2 content intact (legacy readByte path)
+ok:   both jobs drained
+ok:   openNext: nothing left to take
+ok:   open writer: startJob succeeds
+ok:   open writer: payload counts buffered writer bytes (2.4.8)
+ok:   open writer: endJob stores it
+ok:   finalized .ok: payload still 10
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   stray .tmp created
+ok:   two jobs queued before reboot
+ok:   after reboot: queue is empty (policy)
+ok:   after reboot: pending is 0
+ok:   purgedAtBoot counts .ok + .okw + .tmp
+ok:   purged .okw file gone
+ok:   purged .ok file gone
+ok:   stray .tmp also purged
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   new job got id 10 (past purged 1,2,9)
+ok:   fresh job content intact
+ok:   queue drained
+ok:   reboot on empty queue is a no-op
+ok:   stray .tmp created
+ok:   stale .tmp is not printable
+ok:   stale .tmp removed by begin()
+ok:   startJob for the cancel test
+ok:   cancelled job is not finalized
+ok:   cancelled job is not printable
+ok:   startJob for the empty test
+ok:   empty job is not finalized
+ok:   empty job is not printable
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   two jobs pending
+ok:   read one byte of job 1
+ok:   dropCurrent decrements pending
+ok:   next job after drop (openNext)
+ok:   pending 0 after draining
+ok:   concurrent writers on slots 0 and 3
+ok:   both finalize
+ok:   slot 0's job is first (raw)
+ok:   job 1 content intact
+ok:   slot 3's job is second (pwg)
+ok:   job 2 content intact
+ok:   startJob for the overflow test
+ok:   overflowed job is NOT finalized (truncated)
+ok:   overflowed job is not printable
+ok:   overflowed job not counted
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   queue healthy after the overflow
+ok:   headroom test: startJob succeeds
+ok:   headroom test: writer starts healthy
+ok:   headroom test: monster write latches failure
+ok:   headroom test: FS never filled to the last block
+ok:   headroom test: writer stopped at/below the 64-KiB floor
+ok:   headroom test: truncated job discarded
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   queue healthy after the headroom refusal
+ok:   field18 test: startJob succeeds
+ok:   field18 test: 200 KiB into the 512 KiB spool still writing
+ok:   field18 test: accounting sees the free space (payload-based)
+ok:   field18 test: true ceiling latches failure
+ok:   field18 test: stopped at/below the 64-KiB floor
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   jobId: closed slot reports 0
+ok:   jobId: live writer reports its id
+ok:   jobId: second concurrent slot distinct
+ok:   jobId: never-opened slot reports 0
+ok:   both finalize
+ok:   jobId: back to 0 after endJob
+ok:   jobId: out-of-range slot rejected
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   cancel: three jobs waiting
+ok:   cancel: job 2 removed by id
+ok:   cancel: pending drops to 2
+ok:   cancel: same id gone -> false
+ok:   cancel: id 0 rejected
+ok:   cancel: unknown id -> false
+ok:   cancel: job 1 still first
+ok:   cancel: remaining jobs intact and in order
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   cancel-mid: reader opened on job
+ok:   cancel-mid: job under the reader is refused
+ok:   cancel-mid: pending unchanged
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   cancel: .okw job removable by id
+ok:   cancel: .okw gone from queue
+ok:   registry: unseen id is unknown (0)
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   registry: fresh spool = pending (3)
+ok:   registry: mark processing (5)
+ok:   registry: mark completed (9)
+ok:   registry: other id still unknown
+ok:   registry: window rolls, oldest forgotten
+ok:   registry: newest id still known
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   pushback: job ready (openNext)
+ok:   pushback: first read = A
+ok:   pushback: replayed byte = A (not lost)
+ok:   pushback: stream continues B, C in order
+ok:   pushback: stream at EOF after C
+ok:   pushback: after EOF no byte is resurrected
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   pushback: next job ready (openNext)
+ok:   pushback: new job reads X
+ok:   pushback: replay across the boundary stays exact
+ok:   engine cycle: writer opens
+ok:   engine cycle: job finalized
+ok:   engine cycle: doc forces several slices
+ok:   engine cycle: no decode failure
+ok:   engine cycle: exactly ONE completion (2.4.4 cycled forever)
+ok:   engine cycle: terminates well under the cap
+ok:   engine cycle: spool empty at the end
+ok:   engine cycle: spool file actually removed
+ok:   engine cycle: 2 pages -> 2 form feeds
+ok:   ram: startJob opens
+ok:   ram: jobId live WITHOUT a flash writer
+ok:   ram: within capacity, not refused
+ok:   ram: payload counts RAM bytes mid-receive
+ok:   ram: endJob finalizes (flush to flash)
+ok:   ram: job counted pending after flush
+ok:   ram: flushed job servable
+ok:   ram: round-trip content exact
+ok:   ram: queue empty after drain
+ok:   ramref: startJob opens
+ok:   ramref: within stage+flash, not refused
+ok:   ramref: spilled job finalizes
+ok:   ramref: job servable
+ok:   ramref: content exact after spill
+ok:   ramref: pending back to 0 after drain
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ramref: queue healthy after the spill
+ok:   spill: startJob opens
+ok:   spill: within stage+flash, NOT refused
+ok:   spill: flash writer alive
+ok:   spill: endJob finalizes
+ok:   spill: job pending
+ok:   spill: spilled job servable
+ok:   spill: round-trip exact, byte positions intact (stage front + spill tail - NOT rotated)
+ok:   spill: the sync word still leads the file after re-sequencing
+ok:   spill: queue empty after drain
+ok:   spill2: startJob opens
+ok:   spill2: endJob finalizes (multi-chunk spill)
+ok:   spill2: servable
+ok:   spill2: byte-exact order over uneven chunks
+ok:   spill2: no .tmp scratch left after finalize
+ok:   spill2: queue drained - no .ok left either
+ok:   spillfull: startJob opens
+host_littlefs/littlefs/lfs.c:689:error: No more free space 0x53
+ok:   spillfull: flash tail exhausted latches writerFailed
+ok:   spillfull: job NOT finalized
+ok:   spillfull: nothing servable from the refusal
+ok:   spillfull: the .tail died with the discard
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   spillfull: queue healthy after the overflow
+ok:   hybrid: startJob opens
+ok:   hybrid: PSRAM overflow did NOT refuse
+ok:   hybrid: flash tail alive (disk has room)
+ok:   hybrid: spilled job finalizes WHOLE
+ok:   hybrid: job pending
+ok:   hybrid: servable
+ok:   hybrid: byte-exact [stage][PSRAM][flash] order
+ok:   hybrid: sync word leads
+ok:   hybrid: .tail consumed by finalize
+ok:   hybrid: queue drained - no .ok left
+ok:   ram-cancel: startJob opens
+ok:   ram-cancel: cancelled job not finalized
+ok:   ram-cancel: pending 0
+ok:   ram-cancel: nothing left to serve
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ram-cancel: stage slot reusable right after the cancel
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ram-multi: three jobs pending
+ok:   ram-multi: all three drain in order
+ok:   no-stage: ramSpoolActive false
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   no-stage: flash-direct round-trip intact
+ok:   okt: hybrid finalizes
+ok:   okt: finalize did NOT re-write the job (rename moves nothing)
+ok:   okt: exactly one .okt (the renamed tail)
+ok:   okt: no .tmp/.tail/.ok scratch left behind
+ok:   okt: reader sees the whole job size
+ok:   okt: byte-exact [stage][PSRAM][.okt] span walk
+ok:   okt: .okt removed with the job (bookkeeping)
+ok:   okt: pending 0 after the job
+ok:   okt: the OPEN flash tail IS counted (the 2.6.19 lie)
+ok:   okt: the open tail counts once, ~its own size
+ok:   okt: accounting is stable between calls (no double count)
+ok:   okt: finalize (rename) does not change free-bytes
+ok:   ram-test: a healthy stage passes
+ok:   ram-test: a pass keeps the RAM spool
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ram-test: the stage still spools after the test
+ok:   ram-test: aliased stages FAIL the pattern test
+ok:   ram-test: a failure drops every stage
+ok:   ram-test: the failure leaves evidence (slot/offset/want/got)
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ram-test: flash-direct spool works after a failed test
+ok:   startJob opens a writer
+ok:   endJob finalizes a complete job
+ok:   ram-test: a stage holding a job is left alone (passes)
+ok:   ram-test: the job in the stage is intact
+ok:   spill order: startJob
+ok:   spill order: endJob finalizes the hybrid
+ok:   spill order: engine takes it
+ok:   spill order: [stage][PSRAM][flash] NOT inverted
+ok:   resident pwg: startJob
+ok:   resident pwg: endJob keeps the job resident
+ok:   resident pwg: job waits
+ok:   resident pwg: engine takes it
+ok:   resident pwg: flavour survives endJob (the 2.6.21 wipe bug)
+ok:   resident raw: startJob
+ok:   resident raw: endJob
+ok:   resident raw: engine takes it
+ok:   resident raw: flavour stays raw
+ok:   quiet: startJob
+ok:   quiet: endJob
+ok:   quiet: engine takes the job
+ok:   quiet: startJob
+ok:   quiet: endJob
+ok:   quiet: engine takes the job
+ok:   quiet: startJob
+ok:   quiet: endJob
+ok:   quiet: engine takes the job
+ok:   quiet: accept + print of a RAM job removes nothing missing
+ok:   quiet: startJob for the job to discard
+ok:   quiet: endJob(cancel) discards the job
+ok:   quiet: a discarded RAM job removes nothing missing
+ok:   quiet flash: startJob
+ok:   quiet flash: endJob
+ok:   quiet flash: startJob for the job to discard
+ok:   quiet flash: endJob(cancel) discards the job
+ok:   quiet flash: the discarded job's .tmp is really removed
+ok:   quiet flash: startJob 2
+ok:   quiet flash: endJob 2
+ok:   quiet flash: two jobs wait
+ok:   quiet flash: accept + finalize + discard remove nothing missing
+ok:   quiet flash: waiting job cancelled by id
+ok:   quiet flash: the cancelled .ok is really removed
+ok:   quiet flash: one job left
+ok:   quiet flash: cancelling a plain flash job removes nothing missing
+ok:   quiet flash: the surviving job is intact
+ok:   quiet hybrid: head and tail are both on flash
+ok:   quiet hybrid: cancelled by id
+ok:   quiet hybrid: the head .ok is really removed
+ok:   quiet hybrid: the tail .okt is really removed
+ok:   quiet hybrid: nothing missing was removed
+ok:   quiet hybrid: the same id is gone
+ok:   quiet hybrid: an unknown id removes nothing
+ok:   2.6.25: no job is known after boot
+ok:   2.6.25: Print-Job takes a slot
+ok:   2.6.25: it is job 1, as in the field log
+ok:   2.6.25: endJob finalizes the accepted job
+ok:   2.6.25: endJob() no longer turns completed into pending
+ok:   2.6.25: the engine's processing mark cannot reopen it
+ok:   2.6.25: the job stays completed and known
+ok:   2.6.25: the poll's binary job-id resolves to job 1
+ok:   2.6.25: the poll is answered completed (9) - not not-found
+ok:   2.6.25: the engine takes job 1
+ok:   2.6.25: a staged Print-Job takes the slot
+ok:   2.6.25: the staged job is finalized (resident)
+ok:   2.6.25: a resident job keeps completed through endJob()
+ok:   2.6.25: ...and through the engine's marks
+ok:   2.6.25: the engine takes the staged job
+ok:   2.6.25: a second Print-Job takes a slot
+ok:   2.6.25: the refused job is discarded
+ok:   2.6.25: the refused job reads aborted (7)
+ok:   2.6.25: nothing turns aborted back into pending
+ok:   2.6.25: the refused job is not in the queue
+ok:   2.6.25: a waiting job for Cancel-Job
+ok:   2.6.25: it waits in the spool
+ok:   2.6.25: a waiting job reads pending (3)
+ok:   2.6.25: Cancel-Job removes it from the spool
+ok:   2.6.25: the cancelled job reads canceled (8)
+ok:   2.6.25: nothing waits after the cancel
+ok:   2.6.25: job-id 0 is no address
+ok:   2.6.25: no address -> the last accepted job answers completed
+ok:   2.6.25: an unknown id is answered completed for that id
+ok:   2.6.25: empty registry -> the honest not-found stays
+
+ALL QUEUE TESTS PASSED

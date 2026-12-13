@@ -1,42 +1,98 @@
-### Note: Library update required
+# ESP32-S3 WiFi Print Server (LPT / Centronics) — универсальный
 
-If you are getting the following compile error:
+Это порт проекта [gianluca-nitti/printserver-esp8266](https://github.com/gianluca-nitti/printserver-esp8266) на **ESP32-S3-DevKitC-1 N16R8** с расширенным функционалом. Проект полностью переписан, основные отличия:
+1. Проект портирован на плату **ESP32-S3-DevKitC-1 N16R8**.
+2. Задействованы все статусные линии LPT-порта для отслеживания состояния принтера (ошибка принтера, нет бумаги, итд...).
+3. Добавлен OLED-дисплей (0.91" 128x32, I2C) для отображения текущего состояния.
+4. Добавлена возможность печати с Android устройств по Wifi.
+5. Отображение состояния устройства (печать, ошибки итд..), через индикацию RGB-диода (дублирование информации дисплея).
+6. Возможность OTA-обновления, через web-интерфейс устройства.
+7. web-интерфейс показывает более расширенную информацию, включая отладочные сообщения.
 
-```no matching function for call to 'CH375::setBaudRate(int, USBPortPrinter::ensureInitialized()::__lambda0)```
+Проект полностью написан с использованием ИИ.
 
-you need to update the [CH375-Arduino](https://github.com/gianluca-nitti/CH375-Arduino) library to the [`6a78463`](https://github.com/gianluca-nitti/CH375-Arduino/commit/6a7846306f029d99621b5b8d5f409cc859f955e2) commit.
+## Тестирование работоспособности
+Тестирование проводилось только на одной модели принтера и паре телефонов с разными версиями Android (xiaomi hyperOS, vivo color os), поэтому гарантировать работоспособность на любом другом устройстве возможности нет. Прошивка **не привязана к модели принтера**, предполагается, что она работает с любым Centronics-принтером, понимающим PCL.
+Тестировалось на модели принтера **"HP LaserJet 6P"**.
 
-# printserver-esp8266
+## Предупреждение и отказ от ответственности
+Проект предоставляется «как есть» без каких-либо гарантий. Автор не несёт ответственности за любой ущерб, травмы или убытки, возникшие в результате использования, модификации или сборки этого проекта.
 
-* This project allows you to use an ESP8266 as a Wi-Fi print server.
-* It works with the [IPP protocol](https://en.wikipedia.org/wiki/Internet_Printing_Protocol); the connected printers are accessible at `ipp://esp-ip-address:631/printer-name`, where the printer names can be configured in the `printserver/printserver.ino` file. By default, two printers are available, "parallel" which points to a real printer with the parallel port connected to the board's GPIOs and "serial" which prints the data to the serial UART (for debugging purposes).
-* The "AppSocket" or "HP JetDirect" protocol is also supported (on the TCP port 9100), but only for the first printer.
-* If a new connection arrives while a print job is being processed, the new job is stored in the SPIFFS filesystem (must fit in ~3MB, otherwise it's discarded due to lack of space) and printed as soon as the printer is ready. Unfortunately this feature has poor performance due to the very low speed of the SPIFFS filesystem.
-* It's mainly aimed at parallel port printers, which can be connected in two different ways:
-	* Directly (uses 10 GPIO pins - one for BUSY, one for STROBE and 8 for the data lines)
-	* Using a shift register, which reduces the amount of required pins to 5 (BUSY, STROBE, and 3 to drive the shift register to which the data lines are connected; currently tested with a 74HC595)
-* Also supports USB printers through the USB host chip CH375 and a custom [library](https://github.com/gianluca-nitti/CH375-Arduino); the provided schematic uses a CH375 module as [shown in this issue](https://github.com/gianluca-nitti/printserver-esp8266/issues/22).
-* Experimental support for serial printers (not tested with real ones, only with the serial monitor)
-* If the device fails to connect to the latest used WiFi network (for example the first time you flash the sketch), it will start an access point you can connect to. The web interface can then be used to select the network you want to connect the device to.
+## Подключение (DB25 принтера → ESP32-S3)
 
-## Useful links
-* Socket/JetDirect protocol: http://lprng.sourceforge.net/LPRng-Reference-Multipart/socketapi.htm
-* IPP protocol: RFCs [8010](https://tools.ietf.org/html/rfc8010) and [8011](https://tools.ietf.org/html/rfc8011)
-* Parallel port:
-	* Wikipedia: https://en.wikipedia.org/wiki/Parallel_port
-	* Full specification (IEEE 1284): http://ieeexplore.ieee.org/document/469123/
-	* Arduino forum thread: https://forum.arduino.cc/index.php?topic=74776.0
+**Важно:** ESP32-S3 — принимает на вход максимум 3.3 В, а на выходах LPT, на линии данных (STROBE/INIT/SELECTIN/AUTOFD) подается 5В, поэтому эти выходные данные необходимо **обязательно** делить резисторами: 10 кОм (со стороны принтера) + 20 кОм (на GND) дают ~3.3 В на входе GPIO.
 
-## Wiring diagram for parallel port printer with 74HC595 shift register
+| pin DB25 | Сигнал | GPIO ESP32-S3 | Как подключать |
+|---|---|---|---|
+| 1 | STROBE | 14 | напрямую |
+| 2–9 | D0–D7 | 4, 5, 6, 7, 10, 11, 12, 13 | напрямую |
+| 10 | ACK | 15 | делитель 10 кОм / 20 кОм |
+| 11 | BUSY | 21 | делитель 10 кОм / 20 кОм |
+| 12 | PAPER END | 16 | делитель 10 кОм / 20 кОм |
+| 13 | SELECT | 17 | делитель 10 кОм / 20 кОм |
+| 14 | AUTO FEED | 40 | напрямую |
+| 15 | ERROR | 18 | делитель 10 кОм / 20 кОм |
+| 16 | INIT | 38 | напрямую |
+| 17 | SELECT IN | 39 | напрямую |
+| 18–25 | GND | GND | все восемь контактов |
 
-![Image](fritzing-parallel_bb.png)
+Пины выбраны так, чтобы не задеть: strapping (0, 3, 45, 46), SPI-флеш (26–32), PSRAM octal (33–37), USB (19/20).
 
-As kindly reported in [issue #18](https://github.com/gianluca-nitti/printserver-esp8266/issues/18) (read the linked discussion for more details), a couple of improvements can be made to this schematic. In particular, the BUSY signal from the printer can be converted fom 5V to 3.3V, for example by making a simple voltage divider with a couple of resistors of appropriate value, to further protect the ESP8266 input pin. It's not 100% clear whether it's 5V tolerant.
+## Сборка и прошивка
 
-## Photo with HP DeskJet 840C
+### Пример первой прошивки, через PowerShell
 
-![Image](https://i.imgur.com/ncwKbEl.jpg)
+```bash
+python -m pip install --upgrade esptool
+[System.IO.Ports.SerialPort]::GetPortNames()      # появившийся порт - это плата
+ $port = "COM5"                                    # замените на свой порт
+python -m esptool --chip esp32s3 --port $port erase-flash
+python -m esptool --chip esp32s3 --port $port --baud 921600 write-flash 0x0 bootloader.bin 0x8000 partitions.bin 0x10000 firmware_2_6_25.bin
+```
 
-## Class diagram
+### Обновление прошивки по воздуху (OTA)
 
-![Image](https://i.imgur.com/AlZDUHW.png)
+Первая прошивка — только по USB (см. выше). Дальше можно обновляться по воздуху, через web-интерфейс.
+
+## Использование
+
+При первом запуске (или если устройство не сможет подключиться к последней сохраненной сети WiFi) устройство включит свою точку доступа. По умолчанию пароль для точки доступа отсутствует, если необходимо задать пароль по умолчанию, то это можно сделать в `config.h` в переменной `OTA_PASS`.
+Подключитесь к сети `ESPPrintServer-XXXX`, зайдите на страницу http://192.168.4.1/wifi, выберите доступную сеть Wifi или укажите параметры вручную.
+
+## Индикация светодиодом и кнопка
+
+Состояние устройства и принтера дублируется встроенным RGB-светодиодом (на случай, если OLED не работает или не установлен).
+
+| Цвет | Режим | Что означает |
+|---|---|---|
+| синий | мигание 2 Гц | подключение к WiFi («Подкл. к ХХХ» на OLED) |
+| зелёный | горит | подключено к WiFi |
+| жёлтый | мигание 1 Гц | режим точки доступа |
+| голубой | мигание 5 Гц | приём задания на печать|
+| малиновый | мигание 5 Гц | печать |
+| красный | мигание 4 Гц | принтер требует внимания: нет бумаги / ошибка (печать остановлена, задание в очереди) |
+
+**Кнопка BOOT**: удержание ~3 с — принудительно разрывает WiFi и открывает точку доступа `ESPPrintServer-XXXX` для переконфигурации.
+
+## Особенности
+
+При печати необходимо учитывать следующие ограничения: сначала задание сохраняется в память ESP и только потом передается на принтер, если задание не влезет в память, то оно будет отброшено. Общий объем памяти составляет примерно 13,56 МБ, она состоит из:
+- Оперативной памяти (PSRAM) ~5,75 МБ
+- Флэш памяти ~ 7,81 МБ.
+  
+В приоритете данные пишутся в оперативную память, все что не влезло продолжает записываться на флэш. Данные, которые по размеру влезают в оперативную память (PSRAM) будут отправляться на печать намного быстрее. Если вы печатаете файл, который не влезает в ограниченный объем памяти (~13,56 МБ), то можно оправлять задание на печать частями, например с 1-го по 5-й лист, вторым заданием с 6-го по 10-й итд...
+
+Важно понимать, что размер файла на диске и размер задания на печать это не одно и тоже, т.к. любой документ будет преобразован в понятный формат принтера, например:
+- Печать pdf-файла размером 4.8 МБ, через socket (печать с windows) преобразует его в задание на 13 МБ (данные в формате PCL)
+- Печать этого же pdf-файла с Android устройства преобразует его PWG-raster, и эти же 4.8 МБ превращаются в 25 МБ данных печати, что превышает максимальный объем. Выход один - печатать не все сразу, а по несколько листов.
+
+## Фото
+
+![Image](МакетнаяПлата.jpg)
+
+### Схема подключения
+
+![Image](СхемаПодключения.png)
+
+```
+Лицензия GPLv3 (наследуется от оригинального проекта).
